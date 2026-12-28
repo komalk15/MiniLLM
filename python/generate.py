@@ -17,7 +17,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from python.model import GPT2
 from python.sampler import sample_token
-from python.tokenizer import decode, encode  # HF tokenizer until Phase 6
+from python.bpe_tokenizer import decode, encode  # our own BPE tokenizer (Phase 6)
 
 
 def generate(model, prompt_ids, max_new_tokens, temperature, top_k, top_p, rng,
@@ -68,13 +68,17 @@ def main():
     prompt_ids = encode(args.prompt)
 
     # Stream text as it is produced. Decode the whole output each time so
-    # multi-byte characters split across tokens print correctly.
+    # multi-byte characters split across tokens print correctly. If the text
+    # ends in '\ufffd', a character (e.g. an emoji) is only half generated:
+    # wait for the next token before printing it.
     out_ids, printed = [], ""
 
     def on_token(tok):
         nonlocal printed
         out_ids.append(tok)
         text = decode(out_ids)
+        if text.endswith("\ufffd"):
+            return
         sys.stdout.write(text[len(printed):])
         sys.stdout.flush()
         printed = text
