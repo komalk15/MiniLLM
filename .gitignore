@@ -1,0 +1,14 @@
+# Model weights (~10 GB, files up to 700 MB; GitHub rejects files over 100 MB).
+# Download separately into weights/gpt2 (see README / roadmap).
+weights/
+
+# Virtual environments
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
